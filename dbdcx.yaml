@@ -2,7 +2,7 @@ name: bundesbank
 title: "Deutsche Bundesbank: Time Series"
 description: >
   The time series of the Deutsche Bundesbank: exchange rates, interest rates, banks, public finances and the economy.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
