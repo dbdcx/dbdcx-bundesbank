@@ -1,20 +1,26 @@
 //! The functions: what they ask the source for, and their columns.
 
 use dbdcx::Error;
+use dbdcx::arrow_array::Array;
+use dbdcx::arrow_array::cast::AsArray;
+use dbdcx::arrow_array::types::Date64Type;
 use dbdcx::functions::Metadata;
 
 use crate::delimited::Source;
 use crate::http::{Url, percent_encode};
 use crate::value::{Column, Type};
 
-fn check_period(name: &str, value: Option<String>) -> Result<Option<String>, Error> {
-    let known = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'-';
-    match value {
-        Some(value) if value.len() < 4 || !value.bytes().all(known) => Err(Error::new(format!(
-            "{name} must be a period like 2026, 2026-07, 2026-Q3 or 2026-07-01, not '{value}'"
-        ))),
-        value => Ok(value),
+/// The period of a series with a date; None if it is NULL. The frequency is the first part of the key. The API takes
+/// a date for the period that it is in, but not for quarters.
+fn period(call: &Metadata, position: usize, key: &str) -> Result<Option<String>, Error> {
+    let argument = call.constant_argument(position)?;
+    if argument.is_null(0) {
+        return Ok(None);
     }
+    let date = argument.as_primitive::<Date64Type>().value_as_date(0);
+    let date = date.ok_or("the date is out of range")?;
+    let format = if key.starts_with("Q.") { "%Y-Q%q" } else { "%Y-%m-%d" };
+    Ok(Some(date.format(format).to_string()))
 }
 
 /// The values of time series
@@ -39,13 +45,14 @@ impl Source for Series {
             return Err(Error::new("last must be at least 1"));
         }
         let flow = percent_encode(&call.string_argument(0)?);
-        let key = percent_encode(&call.string_argument(1)?);
-        Ok(
-            Url::new(format!("https://api.statistiken.bundesbank.de/rest/data/{flow}/{key}"))
-                .with("format", "sdmx_csv")
-                .with_optional("startPeriod", check_period("start", call.optional_string_argument(2)?)?)
-                .with_optional("endPeriod", check_period("end", call.optional_string_argument(3)?)?)
-                .with_optional("lastNObservations", last),
-        )
+        let key = call.string_argument(1)?;
+        Ok(Url::new(format!(
+            "https://api.statistiken.bundesbank.de/rest/data/{flow}/{}",
+            percent_encode(&key)
+        ))
+        .with("format", "sdmx_csv")
+        .with_optional("startPeriod", period(call, 2, &key)?)
+        .with_optional("endPeriod", period(call, 3, &key)?)
+        .with_optional("lastNObservations", last))
     }
 }

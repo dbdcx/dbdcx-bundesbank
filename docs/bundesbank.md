@@ -31,8 +31,8 @@ SELECT * FROM bundesbank_series('BBEX3', 'D.USD.EUR.BB.AC.000', last => 10) LIMI
 | --- | --- | --- | --- |
 | `flow` | varchar | required | the dataflow (from bundesbank_dataflows), e.g. BBEX3 |
 | `key` | varchar | required | the key of the series without the dataflow, e.g. D.USD.EUR.BB.AC.000. `D.USD+GBP.EUR.BB.AC.000` has two series, and an empty part has all values: `D..EUR.BB.AC.000` |
-| `start` | varchar |  | first period, in the format of the series: 2026-07-01 for daily series, 2026-07 for monthly, 2026-Q3 for quarterly and 2026 for yearly ones |
-| `end` | varchar |  | last period, in the same format |
+| `start` | date |  | a date in the first period, e.g. 2026-07-01, which is also in the month 2026-07, the quarter 2026-Q3 and the year 2026 |
+| `end` | date |  | a date in the last period |
 | `last` | bigint |  | only this many values of each series, the last ones |
 
 | Column | Type | |

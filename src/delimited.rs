@@ -16,16 +16,16 @@ use crate::value::{self, BatchBuilder, Column};
 pub trait Source: 'static {
     const COLUMNS: &'static [Column];
 
-    /// The URL for the arguments of a call. Planning checks them with it.
+    /// The URL for the arguments of a call.
     fn url(call: &Metadata) -> Result<Url, Error>;
 }
 
 pub struct Read<S>(PhantomData<S>);
 
 impl<S: Source> Function for Read<S> {
-    /// The columns are known, so planning needs no requests.
-    async fn describe_call(call: &Metadata, _: &HostContext) -> Result<Description, Error> {
-        S::url(call)?;
+    /// The columns are known, so planning needs no requests, and no arguments: SQL can compute them later, e.g.
+    /// `now()` or an array.
+    async fn describe_call(_: &Metadata, _: &HostContext) -> Result<Description, Error> {
         Ok(Description {
             progress: Unit::Rows,
             ..Description::from_schema(&value::schema(S::COLUMNS))?

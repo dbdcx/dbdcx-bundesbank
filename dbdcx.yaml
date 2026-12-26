@@ -18,10 +18,10 @@ functions:
       - name: key
         type: varchar
       - name: start
-        type: varchar
+        type: date
         optional: true
       - name: end
-        type: varchar
+        type: date
         optional: true
       - name: last
         type: bigint

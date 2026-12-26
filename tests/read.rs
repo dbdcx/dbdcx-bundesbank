@@ -174,29 +174,34 @@ fn series_have_a_range() {
     let arguments = [
         text("BBEX3"),
         text("D..EUR"),
-        text("2026"),
-        text("2026-07"),
+        text("2026-01-01"),
+        text("2026-07-01"),
         Argument::Integer(3),
     ];
     run("bundesbank_series", arguments, &source).unwrap();
     assert_eq!(
         source.requests.borrow()[0].url,
-        "https://api.statistiken.bundesbank.de/rest/data/BBEX3/D..EUR?format=sdmx_csv&startPeriod=2026&endPeriod=2026-07\
+        "https://api.statistiken.bundesbank.de/rest/data/BBEX3/D..EUR?format=sdmx_csv&startPeriod=2026-01-01&endPeriod=2026-07-01\
          &lastNObservations=3"
     );
-    for arguments in [
-        vec![text("BBEX3"), text("D"), text("1.7.2026")],
-        vec![
-            text("BBEX3"),
-            text("D"),
-            Argument::Null,
-            Argument::Null,
-            Argument::Integer(0),
-        ],
-    ] {
-        error("bundesbank_series", arguments, &source);
-    }
+    let arguments = [
+        text("BBEX3"),
+        text("D"),
+        Argument::Null,
+        Argument::Null,
+        Argument::Integer(0),
+    ];
+    error("bundesbank_series", arguments, &source);
     assert_eq!(source.requests.borrow().len(), 1);
+}
+
+#[test]
+fn quarters_have_a_period_of_their_own() {
+    let source = Source::new(|_, _| respond(200, file("bundesbank_series.csv")));
+    let arguments = [text("BBNZ1"), text("Q.DE.N"), text("2025-12-31"), text("2026-04-01")];
+    run("bundesbank_series", arguments, &source).unwrap();
+    let url = &source.requests.borrow()[0].url;
+    assert!(url.ends_with("&startPeriod=2025-Q4&endPeriod=2026-Q2"), "{url}");
 }
 
 #[test]
