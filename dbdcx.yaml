@@ -15,17 +15,26 @@ functions:
     parameters:
       - name: flow
         type: varchar
+        description: The dataflow, from bundesbank_dataflows, e.g. BBEX3.
       - name: key
         type: varchar
+        description: >
+          The key of the series without the dataflow, e.g. D.USD.EUR.BB.AC.000. A part can have several values, e.g.
+          USD+GBP, and an empty part has all.
       - name: start
         type: date
         optional: true
+        description: >
+          A date in the first period, e.g. 2026-07-01, which is also in the month 2026-07, the quarter 2026-Q3 and the
+          year 2026. Without it, from the beginning.
       - name: end
         type: date
         optional: true
+        description: A date in the last period. Without it, up to the newest.
       - name: last
         type: bigint
         optional: true
+        description: Only this many values of each series, the last ones. Without it, all.
 
   - name: bundesbank_dataflows
     kind: table
