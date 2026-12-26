@@ -1,0 +1,51 @@
+name: bundesbank
+title: "Deutsche Bundesbank: Time Series"
+description: >
+  The time series of the Deutsche Bundesbank: exchange rates, interest rates, banks, public finances and the economy.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: bundesbank_series
+    kind: table
+    description: "The values of time series."
+    parameters:
+      - name: flow
+        type: varchar
+      - name: key
+        type: varchar
+      - name: start
+        type: varchar
+        optional: true
+      - name: end
+        type: varchar
+        optional: true
+      - name: last
+        type: bigint
+        optional: true
+
+  - name: bundesbank_dataflows
+    kind: table
+    description: "The dataflows, which group the time series."
+    parameters: []
+
+examples:
+  - title: "The values of time series"
+    description: The first 10 rows.
+    function: bundesbank_series
+    statements:
+      - |
+        SELECT *
+        FROM bundesbank_series('BBEX3', 'D.USD.EUR.BB.AC.000', last => 10)
+        LIMIT 10
+  - title: "The dataflows, which group the time series"
+    description: The first 10 rows.
+    function: bundesbank_dataflows
+    statements:
+      - |
+        SELECT *
+        FROM bundesbank_dataflows()
+        LIMIT 10

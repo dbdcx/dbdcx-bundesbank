@@ -1,0 +1,10 @@
+# Hyper knows the columns of every function. No row is asked for, so no request is sent
+query N
+SELECT count(*) FROM (SELECT * FROM bundesbank_series('BBEX3', 'D.USD.EUR.BB.AC.000', last => 10) LIMIT 0)
+----
+0
+
+query N
+SELECT count(*) FROM (SELECT * FROM bundesbank_dataflows() LIMIT 0)
+----
+0
